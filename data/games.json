@@ -1,49 +1,30 @@
 [
   {
-<<<<<<< HEAD
+    "id": "auto1c_wow",
+    "title": "오토배틀러",
+    "tagline": "auto1c_wow",
+    "itchUrl": "https://tich.io/auto1c_wow",
+    "thumb": "",
+    "tags": [
+      "Web"
+    ],
+    "status": "playable",
+    "hasDetail": false,
+    "updatedAt": "2026-12-01"
+  },
+  {
     "id": "demon-hunter",
     "title": "퇴마귀행 : 시공간 서바이벌",
     "tagline": "시공간을 넘나드는 오컬트 픽셀 서바이벌 액션",
     "itchUrl": "https://itch.io",
-    "thumb": "assets/thumbs/demon-hunter.png",
-    "tags": ["Roguelike", "Survival", "Pixel Art"],
-=======
-    "id": "vamplab15c",
-    "title": "퇴마귀행 : 시공간 서바이벌",
-    "tagline": "시공간을 넘나드는 오컬트 픽셀 서바이벌 액션",
-    "itchUrl": "https://itch.io/vamplab15c",
     "thumb": "assets/thumbs/demon-hunter.png",
     "tags": [
       "Roguelike",
       "Survival",
       "Pixel Art"
     ],
->>>>>>> a1f0965 (init)
     "status": "playable",
     "hasDetail": true,
-    "updatedAt": "2026-12-01"
-  },
-  {
-<<<<<<< HEAD
-    "id": "quick-proto",
-    "title": "오토배틀러 전투 프로토타입",
-    "tagline": "상세 페이지 없이 itch.io로 바로 연결되는 샘플 카드",
-    "itchUrl": "https://itch.io",
-    "thumb": "",
-    "tags": ["Auto-Battler", "Prototype"],
-=======
-    "id": "auto1c_wow",
-    "title": "오토배틀러",
-    "tagline": "상세 페이지 없이 itch.io로 바로 연결되는 샘플 카드",
-    "itchUrl": "https://itch.io/auto1c_wow",
-    "thumb": "",
-    "tags": [
-      "Auto-Battler",
-      "Prototype"
-    ],
->>>>>>> a1f0965 (init)
-    "status": "wip",
-    "hasDetail": false,
     "updatedAt": "2026-12-01"
   }
 ]
