@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indie Game Arcade</title>
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body data-page="index">
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="site-title">INDIE GAME ARCHIVE</h1>
+        <p class="site-subtitle">Web Builds &amp; Prototypes Hosted on itch.io</p>
+      </div>
+      <div class="header-stats" id="game-count">Loading...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 검색 및 태그 필터 바 -->
+    <section class="controls-bar" aria-label="필터 및 검색">
+      <div class="search-box">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="게임 제목, 설명, 태그 검색..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="tag-filters" id="tag-filters">
+        <!-- JS에서 태그 버튼 동적 생성 -->
+      </div>
+    </section>
+
+    <!-- 게임 카드 그리드 -->
+    <section class="game-grid" id="game-grid" aria-live="polite">
+      <div class="loading-state">게임 목록을 불러오는 중입니다...</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Powered by GitHub Pages &amp; itch.io</p>
+    </div>
+  </footer>
+
+  <script src="./assets/js/app.js"></script>
+</body>
+</html>

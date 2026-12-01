@@ -1,0 +1,24 @@
+[
+  {
+    "id": "demon-hunter",
+    "title": "퇴마귀행 : 시공간 서바이벌",
+    "tagline": "시공간을 넘나드는 오컬트 픽셀 서바이벌 액션",
+    "itchUrl": "https://itch.io",
+    "thumb": "assets/thumbs/demon-hunter.png",
+    "tags": ["Roguelike", "Survival", "Pixel Art"],
+    "status": "playable",
+    "hasDetail": true,
+    "updatedAt": "2026-12-01"
+  },
+  {
+    "id": "quick-proto",
+    "title": "오토배틀러 전투 프로토타입",
+    "tagline": "상세 페이지 없이 itch.io로 바로 연결되는 샘플 카드",
+    "itchUrl": "https://itch.io",
+    "thumb": "",
+    "tags": ["Auto-Battler", "Prototype"],
+    "status": "wip",
+    "hasDetail": false,
+    "updatedAt": "2026-12-01"
+  }
+]
