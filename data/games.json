@@ -4,7 +4,7 @@
     "title": "오토배틀러",
     "tagline": "auto1c_wow",
     "itchUrl": "https://ppusoda.itch.io/auto1c-wow",
-    "thumb": "",
+    "thumb": "assets/thumbs/auto1c_wow.png",
     "tags": [
       "Web"
     ],
@@ -17,7 +17,7 @@
     "title": "퇴마귀행 : 시공간 서바이벌",
     "tagline": "시공간을 넘나드는 오컬트 픽셀 서바이벌 액션",
     "itchUrl": "https://ppusoda.itch.io/vamplab15c",
-    "thumb": "",
+    "thumb": "assets/thumbs/vamplab15c.png",
     "tags": [
       "Roguelike",
       "Survival",
