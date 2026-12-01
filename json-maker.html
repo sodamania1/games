@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Portal JSON Maker</title>
+  <style>
+    :root {
+      --bg-main: #0f1117;
+      --bg-panel: #181b24;
+      --bg-input: #12151e;
+      --bg-hover: #212634;
+      --border: #2a3040;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .folder-badge {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .folder-badge.connected {
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    button:hover { background: var(--bg-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-success { background: var(--success); border-color: var(--success); color: #052e16; }
+    .btn-success:hover { filter: brightness(1.08); }
+
+    .btn-danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.15); }
+
+    .btn-sm { padding: 4px 9px; font-size: 0.78rem; }
+
+    /* Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .game-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .game-item {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: var(--bg-input);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .game-item:hover { border-color: #475569; }
+    .game-item.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .game-item-info {
+      overflow: hidden;
+    }
+
+    .game-item-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .game-item-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .order-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .order-btns button {
+      padding: 1px 5px;
+      font-size: 0.68rem;
+      line-height: 1.1;
+    }
+
+    /* Main Editor */
+    .editor-scroll {
+      overflow-y: auto;
+      padding: 24px 32px 80px;
+    }
+
+    .editor-container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    /* Dynamic Repeater Rows */
+    .repeater-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .repeater-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .repeater-row.changelog-row {
+      display: grid;
+      grid-template-columns: 100px 140px 1fr auto;
+      gap: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 720px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal textarea {
+      min-height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .disabled-section {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- 상단 툴바 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>JSON MAKER</h1>
+      <span class="folder-badge" id="folder-status">로컬 data 폴더 미연결</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btn-open-dir" class="btn-primary">📂 data/ 폴더 열기</button>
+      <button type="button" id="btn-copy-prompt">📋 LLM 프롬프트 복사</button>
+      <button type="button" id="btn-open-import">✨ LLM JSON 붙여넣기</button>
+      <button type="button" id="btn-save-disk" class="btn-success" disabled>💾 디스크에 바로 저장</button>
+      <button type="button" id="btn-download-zip">⬇️ JSON 다운로드</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- 좌측 게임 목록 사이드바 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <strong>게임 목록 (<span id="list-count">0</span>)</strong>
+        <button type="button" id="btn-add-game" class="btn-sm btn-primary">+ 새 게임</button>
+      </div>
+      <div class="game-list" id="game-list"></div>
+    </aside>
+
+    <!-- 우측 상세 편집 영역 -->
+    <main class="editor-scroll">
+      <div class="editor-container" id="editor-area">
+        <!-- 1. 기본 목록 정보 (games.json) -->
+        <section class="card">
+          <div class="card-header">
+            <h2>1. 목록 카드 정보 (data/games.json)</h2>
+            <button type="button" id="btn-delete-game" class="btn-sm btn-danger">이 게임 삭제</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="f-id">게임 ID (영문 소문자·하이픈, 파일명으로 사용)</label>
+              <input type="text" id="f-id" placeholder="예: demon-hunter" />
+            </div>
+            <div class="form-group">
+              <label for="f-title">게임 제목</label>
+              <input type="text" id="f-title" placeholder="예: 퇴마귀행 : 시공간 서바이벌" />
+            </div>
+            <div class="form-group full">
+              <label for="f-tagline">한 줄 소개 (Tagline)</label>
+              <input type="text" id="f-tagline" placeholder="카드에 표시될 짧은 요약 설명" />
+            </div>
+            <div class="form-group">
+              <label for="f-itchUrl">itch.io 페이지 URL</label>
+              <input type="url" id="f-itchUrl" placeholder="https://계정명.itch.io/게임명" />
+            </div>
+            <div class="form-group">
+              <label for="f-thumb">썸네일 경로 (비워두면 자동 타이틀 카드)</label>
+              <input type="text" id="f-thumb" placeholder="assets/thumbs/demon-hunter.png" />
+            </div>
+            <div class="form-group">
+              <label for="f-tags">태그 (쉼표로 구분)</label>
+              <input type="text" id="f-tags" placeholder="Roguelike, Pixel Art, Web" />
+            </div>
+            <div class="form-group">
+              <label for="f-status">상태 (Status)</label>
+              <select id="f-status">
+                <option value="playable">playable (플레이 가능)</option>
+                <option value="wip">wip (개발중/프로토타입)</option>
+                <option value="archived">archived (보관됨)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="f-updatedAt">최근 업데이트일</label>
+              <div style="display:flex; gap:6px;">
+                <input type="date" id="f-updatedAt" />
+                <button type="button" id="btn-today" class="btn-sm">오늘</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>상세 페이지 사용 여부</label>
+              <div class="checkbox-row">
+                <input type="checkbox" id="f-hasDetail" />
+                <label for="f-hasDetail" style="color:var(--text); cursor:pointer;">
+                  상세 페이지 생성 (<code>details/{id}.json</code> 저장)
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 상세 페이지 정보 (details/{id}.json) -->
+        <section class="card" id="detail-card">
+          <div class="card-header">
+            <h2>2. 상세 페이지 콘텐츠 (data/details/<span id="detail-filename">id</span>.json)</h2>
+            <span class="hint">hasDetail 체크 시 활성화</span>
+          </div>
+
+          <div id="detail-fields-wrap" style="display:flex; flex-direction:column; gap:18px;">
+            <div class="form-group">
+              <label for="d-overview">게임 상세 소개 (줄바꿈 지원)</label>
+              <textarea id="d-overview" placeholder="게임의 세계관, 핵심 재미, 플레이 루프 등을 자유롭게 작성하세요."></textarea>
+            </div>
+
+            <!-- itch.io 임베드 설정 -->
+            <div class="form-group">
+              <label>itch.io 웹 플레이어 임베드 (선택)</label>
+              <div class="checkbox-row" style="margin-bottom:6px;">
+                <input type="checkbox" id="d-embed-enabled" />
+                <label for="d-embed-enabled" style="color:var(--text); cursor:pointer;">상세 페이지 상단에 게임 화면 바로 임베드</label>
+              </div>
+              <input type="text" id="d-embed-url" placeholder="https://itch.io/embed-upload/1234567?color=1a1a1a 또는 itch.io iframe 태그 통째로 붙여넣기" />
+              <span class="hint">itch.io 배포 페이지의 &lt;iframe src="..."&gt; 코드를 그대로 붙여넣어도 src URL만 자동 추출됩니다.</span>
+            </div>
+
+            <!-- 주요 특징 -->
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label>주요 특징 (Features)</label>
+                <button type="button" id="btn-add-feature" class="btn-sm">+ 특징 추가</button>
+              </div>
+              <div class="repeater-list" id="features-list"></div>
+            </div>
+
+            <!-- 조작법 -->
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label>조작법 (Controls)</label>
+                <button type="button" id="btn-add-control" class="btn-sm">+ 키 추가</button>
+              </div>
+              <div class="repeater-list" id="controls-list"></div>
+            </div>
+
+            <!-- 스크린샷 -->
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label>스크린샷 이미지 경로 (Screenshots)</label>
+                <button type="button" id="btn-add-screenshot" class="btn-sm">+ 경로 추가</button>
+              </div>
+              <div class="repeater-list" id="screenshots-list"></div>
+            </div>
+
+            <!-- 업데이트 내역 -->
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label>업데이트 내역 (Changelog)</label>
+                <button type="button" id="btn-add-changelog" class="btn-sm">+ 패치노트 추가</button>
+              </div>
+              <div class="repeater-list" id="changelog-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 실시간 JSON 미리보기 -->
+        <section class="card">
+          <div class="card-header">
+            <h2>3. 실시간 JSON 출력 미리보기</h2>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="btn-copy-games-json" class="btn-sm">games.json 복사</button>
+              <button type="button" id="btn-copy-detail-json" class="btn-sm">detail.json 복사</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>현재 게임 항목 (games.json 내 객체)</label>
+              <textarea id="preview-game-json" readonly style="min-height:180px; font-family:monospace; font-size:0.8rem;"></textarea>
+            </div>
+            <div class="form-group">
+              <label>상세 파일 내용 (details/{id}.json)</label>
+              <textarea id="preview-detail-json" readonly style="min-height:180px; font-family:monospace; font-size:0.8rem;"></textarea>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- LLM JSON 붙여넣기 모달 -->
+  <div class="modal-backdrop" id="import-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>✨ LLM이 생성한 JSON 붙여넣기</h3>
+        <button type="button" id="btn-close-import" class="btn-sm">✕</button>
+      </div>
+      <p class="hint">
+        LLM에게 게임 설명을 주고 받아낸 JSON(<code>{"game": {...}, "detail": {...}}</code> 또는 단일 객체)을 붙여넣으세요. 마크다운 코드블록(```json)이 포함되어 있어도 자동 파싱됩니다.
+      </p>
+      <textarea id="import-textarea" placeholder='{"game": { "id": "my-game", "title": "..." }, "detail": { "overview": "..." }}'></textarea>
+      <div class="modal-footer">
+        <button type="button" id="btn-import-as-new" class="btn-primary">새 게임으로 추가</button>
+        <button type="button" id="btn-import-overwrite" class="btn-success">현재 선택된 게임에 덮어쓰기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const todayStr = () => new Date().toISOString().slice(0, 10);
+
+      // 상태 저장소
+      let dirHandle = null;
+      let games = [
+        {
+          id: "demon-hunter",
+          title: "퇴마귀행 : 시공간 서바이벌",
+          tagline: "시공간을 넘나드는 오컬트 픽셀 서바이벌 액션",
+          itchUrl: "https://itch.io",
+          thumb: "assets/thumbs/demon-hunter.png",
+          tags: ["Roguelike", "Survival", "Pixel Art"],
+          status: "playable",
+          hasDetail: true,
+          updatedAt: todayStr()
+        }
+      ];
+      let detailsMap = {
+        "demon-hunter": {
+          id: "demon-hunter",
+          overview: "동양 오컬트 세계관을 바탕으로 몰려오는 요괴 웨이브를 돌파하는 2D 픽셀 서바이벌 게임입니다.",
+          itchEmbed: { enabled: false, embedUrl: "" },
+          controls: [{ key: "WASD / 방향키", action: "캐릭터 이동" }],
+          features: ["다크 판타지·동양 오컬트 도트 그래픽"],
+          screenshots: [],
+          changelog: [{ version: "v0.4", date: todayStr(), notes: "초기 웹 빌드 등록" }]
+        }
+      };
+      let selectedIndex = 0;
+
+      // Toast 알림
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function createEmptyGame(idx = 1) {
+        const id = `new-game-${idx}`;
+        return {
+          id,
+          title: `새 게임 ${idx}`,
+          tagline: "",
+          itchUrl: "https://",
+          thumb: "",
+          tags: ["Web"],
+          status: "playable",
+          hasDetail: true,
+          updatedAt: todayStr()
+        };
+      }
+
+      function createEmptyDetail(id) {
+        return {
+          id,
+          overview: "",
+          itchEmbed: { enabled: false, embedUrl: "" },
+          controls: [{ key: "WASD / 방향키", action: "이동" }],
+          features: [""],
+          screenshots: [],
+          changelog: [{ version: "v0.1", date: todayStr(), notes: "첫 웹 빌드 공개" }]
+        };
+      }
+
+      function ensureDetail(id) {
+        if (!detailsMap[id]) {
+          detailsMap[id] = createEmptyDetail(id);
+        }
+        detailsMap[id].id = id;
+        return detailsMap[id];
+      }
+
+      // ==========================================
+      // File System Access API (로컬 data/ 폴더 연동)
+      // ==========================================
+      async function openDataDirectory() {
+        if (!window.showDirectoryPicker) {
+          alert("현재 브라우저는 로컬 폴더 직접 접근을 지원하지 않습니다. Chrome 또는 Edge 최신 버전을 사용해 주세요.");
+          return;
+        }
+        try {
+          dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+          document.getElementById("folder-status").textContent = `연결됨: ${dirHandle.name}/`;
+          document.getElementById("folder-status").classList.add("connected");
+          document.getElementById("btn-save-disk").disabled = false;
+
+          // games.json 읽기
+          try {
+            const gamesFileHandle = await dirHandle.getFileHandle("games.json");
+            const file = await gamesFileHandle.getFile();
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              games = parsed;
+            }
+          } catch (_) {
+            showToast("games.json이 없어 현재 목록으로 새로 생성할 준비를 했습니다.");
+          }
+
+          // details/ 폴더 내 JSON 읽기
+          detailsMap = {};
+          try {
+            const detailsDir = await dirHandle.getDirectoryHandle("details");
+            for await (const [name, handle] of detailsDir.entries()) {
+              if (handle.kind === "file" && name.endsWith(".json")) {
+                const f = await handle.getFile();
+                const obj = JSON.parse(await f.text());
+                const id = name.replace(/\.json$/, "");
+                detailsMap[id] = obj;
+              }
+            }
+          } catch (_) {
+            // details 폴더가 아직 없으면 저장 시 생성
+          }
+
+          selectedIndex = 0;
+          renderAll();
+          showToast("로컬 data 폴더를 성공적으로 불러왔습니다.");
+        } catch (err) {
+          if (err.name !== "AbortError") {
+            alert("폴더 열기 오류: " + err.message);
+          }
+        }
+      }
+
+      async function saveToDisk() {
+        if (!dirHandle) return;
+        try {
+          // 1. games.json 저장
+          const gamesFileHandle = await dirHandle.getFileHandle("games.json", { create: true });
+          const writable = await gamesFileHandle.createWritable();
+          await writable.write(JSON.stringify(games, null, 2) + "\n");
+          await writable.close();
+
+          // 2. hasDetail === true 인 게임들의 details/{id}.json 저장
+          const detailsDir = await dirHandle.getDirectoryHandle("details", { create: true });
+          for (const g of games) {
+            if (g.hasDetail && g.id) {
+              const det = ensureDetail(g.id);
+              const detHandle = await detailsDir.getFileHandle(`${g.id}.json`, { create: true });
+              const dw = await detHandle.createWritable();
+              await dw.write(JSON.stringify(det, null, 2) + "\n");
+              await dw.close();
+            }
+          }
+          showToast("✅ games.json 및 details/*.json 저장 완료!");
+        } catch (err) {
+          alert("저장 중 오류가 발생했습니다: " + err.message);
+        }
+      }
+
+      // 폴백: 개별 파일 다운로드
+      function downloadFilesFallback() {
+        const downloadBlob = (filename, content) => {
+          const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        downloadBlob("games.json", JSON.stringify(games, null, 2) + "\n");
+        const cur = games[selectedIndex];
+        if (cur && cur.hasDetail) {
+          const det = ensureDetail(cur.id);
+          setTimeout(() => {
+            downloadBlob(`${cur.id}.json`, JSON.stringify(det, null, 2) + "\n");
+          }, 250);
+        }
+        showToast("games.json 및 현재 상세 JSON 파일을 다운로드했습니다.");
+      }
+
+      // ==========================================
+      // UI 렌더링
+      // ==========================================
+      function renderSidebar() {
+        const listEl = document.getElementById("game-list");
+        document.getElementById("list-count").textContent = games.length;
+
+        listEl.innerHTML = games
+          .map(
+            (g, idx) => `
+            <div class="game-item ${idx === selectedIndex ? "active" : ""}" data-idx="${idx}">
+              <div class="game-item-info">
+                <div class="game-item-title">${g.title || "(제목 없음)"}</div>
+                <div class="game-item-sub">${g.id} · ${g.status}</div>
+              </div>
+              <div class="order-btns">
+                <button type="button" data-move="up" data-idx="${idx}" title="위로">▲</button>
+                <button type="button" data-move="down" data-idx="${idx}" title="아래로">▼</button>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        listEl.querySelectorAll(".game-item").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            if (e.target.dataset.move) return;
+            selectedIndex = Number(el.dataset.idx);
+            renderAll();
+          });
+        });
+
+        listEl.querySelectorAll("button[data-move]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.dataset.idx);
+            const dir = btn.dataset.move;
+            if (dir === "up" && idx > 0) {
+              [games[idx - 1], games[idx]] = [games[idx], games[idx - 1]];
+              selectedIndex = idx - 1;
+              renderAll();
+            } else if (dir === "down" && idx < games.length - 1) {
+              [games[idx + 1], games[idx]] = [games[idx], games[idx + 1]];
+              selectedIndex = idx + 1;
+              renderAll();
+            }
+          });
+        });
+      }
+
+      function renderEditor() {
+        const g = games[selectedIndex];
+        if (!g) return;
+
+        document.getElementById("f-id").value = g.id || "";
+        document.getElementById("f-title").value = g.title || "";
+        document.getElementById("f-tagline").value = g.tagline || "";
+        document.getElementById("f-itchUrl").value = g.itchUrl || "";
+        document.getElementById("f-thumb").value = g.thumb || "";
+        document.getElementById("f-tags").value = (g.tags || []).join(", ");
+        document.getElementById("f-status").value = g.status || "playable";
+        document.getElementById("f-updatedAt").value = g.updatedAt || todayStr();
+        document.getElementById("f-hasDetail").checked = Boolean(g.hasDetail);
+
+        document.getElementById("detail-filename").textContent = g.id || "id";
+        const detailWrap = document.getElementById("detail-fields-wrap");
+        if (g.hasDetail) {
+          detailWrap.classList.remove("disabled-section");
+        } else {
+          detailWrap.classList.add("disabled-section");
+        }
+
+        const det = ensureDetail(g.id);
+        document.getElementById("d-overview").value = det.overview || "";
+        document.getElementById("d-embed-enabled").checked = Boolean(det.itchEmbed?.enabled);
+        document.getElementById("d-embed-url").value = det.itchEmbed?.embedUrl || "";
+
+        // Features
+        const featList = document.getElementById("features-list");
+        featList.innerHTML = (det.features || [])
+          .map(
+            (val, i) => `
+            <div class="repeater-row">
+              <input type="text" data-feat="${i}" value="${val.replace(/"/g, "&quot;")}" placeholder="주요 특징 입력" />
+              <button type="button" class="btn-sm btn-danger" data-del-feat="${i}">삭제</button>
+            </div>`
+          )
+          .join("");
+
+        featList.querySelectorAll("input[data-feat]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            det.features[Number(inp.dataset.feat)] = inp.value;
+            updatePreviews();
+          });
+        });
+        featList.querySelectorAll("button[data-del-feat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            det.features.splice(Number(btn.dataset.delFeat), 1);
+            renderEditor();
+          });
+        });
+
+        // Controls
+        const ctrlList = document.getElementById("controls-list");
+        ctrlList.innerHTML = (det.controls || [])
+          .map(
+            (c, i) => `
+            <div class="repeater-row">
+              <input type="text" style="max-width:200px;" data-ctrl-key="${i}" value="${(c.key || "").replace(/"/g, "&quot;")}" placeholder="키 (예: WASD)" />
+              <input type="text" data-ctrl-act="${i}" value="${(c.action || "").replace(/"/g, "&quot;")}" placeholder="동작 설명" />
+              <button type="button" class="btn-sm btn-danger" data-del-ctrl="${i}">삭제</button>
+            </div>`
+          )
+          .join("");
+
+        ctrlList.querySelectorAll("input[data-ctrl-key]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            det.controls[Number(inp.dataset.ctrlKey)].key = inp.value;
+            updatePreviews();
+          });
+        });
+        ctrlList.querySelectorAll("input[data-ctrl-act]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            det.controls[Number(inp.dataset.ctrlAct)].action = inp.value;
+            updatePreviews();
+          });
+        });
+        ctrlList.querySelectorAll("button[data-del-ctrl]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            det.controls.splice(Number(btn.dataset.delCtrl), 1);
+            renderEditor();
+          });
+        });
+
+        // Screenshots
+        const scrList = document.getElementById("screenshots-list");
+        scrList.innerHTML = (det.screenshots || [])
+          .map(
+            (src, i) => `
+            <div class="repeater-row">
+              <input type="text" data-scr="${i}" value="${src.replace(/"/g, "&quot;")}" placeholder="assets/screenshots/shot1.png" />
+              <button type="button" class="btn-sm btn-danger" data-del-scr="${i}">삭제</button>
+            </div>`
+          )
+          .join("");
+
+        scrList.querySelectorAll("input[data-scr]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            det.screenshots[Number(inp.dataset.scr)] = inp.value;
+            updatePreviews();
+          });
+        });
+        scrList.querySelectorAll("button[data-del-scr]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            det.screenshots.splice(Number(btn.dataset.delScr), 1);
+            renderEditor();
+          });
+        });
+
+        // Changelog
+        const logList = document.getElementById("changelog-list");
+        logList.innerHTML = (det.changelog || [])
+          .map(
+            (log, i) => `
+            <div class="repeater-row changelog-row">
+              <input type="text" data-log-ver="${i}" value="${(log.version || "").replace(/"/g, "&quot;")}" placeholder="v0.1" />
+              <input type="date" data-log-date="${i}" value="${log.date || todayStr()}" />
+              <input type="text" data-log-notes="${i}" value="${(log.notes || "").replace(/"/g, "&quot;")}" placeholder="업데이트 내용" />
+              <button type="button" class="btn-sm btn-danger" data-del-log="${i}">삭제</button>
+            </div>`
+          )
+          .join("");
+
+        logList.querySelectorAll("input[data-log-ver]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            det.changelog[Number(inp.dataset.logVer)].version = inp.value;
+            updatePreviews();
+          });
+        });
+        logList.querySelectorAll("input[data-log-date]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            det.changelog[Number(inp.dataset.logDate)].date = inp.value;
+            updatePreviews();
+          });
+        });
+        logList.querySelectorAll("input[data-log-notes]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            det.changelog[Number(inp.dataset.logNotes)].notes = inp.value;
+            updatePreviews();
+          });
+        });
+        logList.querySelectorAll("button[data-del-log]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            det.changelog.splice(Number(btn.dataset.delLog), 1);
+            renderEditor();
+          });
+        });
+
+        updatePreviews();
+      }
+
+      function updatePreviews() {
+        const g = games[selectedIndex];
+        if (!g) return;
+        document.getElementById("preview-game-json").value = JSON.stringify(g, null, 2);
+        const det = ensureDetail(g.id);
+        document.getElementById("preview-detail-json").value = JSON.stringify(det, null, 2);
+      }
+
+      function renderAll() {
+        renderSidebar();
+        renderEditor();
+      }
+
+      // ==========================================
+      // 입력 바인딩
+      // ==========================================
+      document.getElementById("f-id").addEventListener("input", (e) => {
+        const g = games[selectedIndex];
+        const oldId = g.id;
+        const newId = e.target.value.trim().replace(/[^a-zA-Z0-9-_]/g, "-");
+        if (oldId !== newId && detailsMap[oldId]) {
+          detailsMap[newId] = { ...detailsMap[oldId], id: newId };
+          delete detailsMap[oldId];
+        }
+        g.id = newId;
+        document.getElementById("detail-filename").textContent = newId || "id";
+        renderSidebar();
+        updatePreviews();
+      });
+
+      document.getElementById("f-title").addEventListener("input", (e) => {
+        games[selectedIndex].title = e.target.value;
+        renderSidebar();
+        updatePreviews();
+      });
+
+      document.getElementById("f-tagline").addEventListener("input", (e) => {
+        games[selectedIndex].tagline = e.target.value;
+        updatePreviews();
+      });
+
+      document.getElementById("f-itchUrl").addEventListener("input", (e) => {
+        games[selectedIndex].itchUrl = e.target.value.trim();
+        updatePreviews();
+      });
+
+      document.getElementById("f-thumb").addEventListener("input", (e) => {
+        games[selectedIndex].thumb = e.target.value.trim();
+        updatePreviews();
+      });
+
+      document.getElementById("f-tags").addEventListener("input", (e) => {
+        games[selectedIndex].tags = e.target.value
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean);
+        updatePreviews();
+      });
+
+      document.getElementById("f-status").addEventListener("change", (e) => {
+        games[selectedIndex].status = e.target.value;
+        renderSidebar();
+        updatePreviews();
+      });
+
+      document.getElementById("f-updatedAt").addEventListener("input", (e) => {
+        games[selectedIndex].updatedAt = e.target.value;
+        updatePreviews();
+      });
+
+      document.getElementById("btn-today").addEventListener("click", () => {
+        const t = todayStr();
+        games[selectedIndex].updatedAt = t;
+        document.getElementById("f-updatedAt").value = t;
+        updatePreviews();
+      });
+
+      document.getElementById("f-hasDetail").addEventListener("change", (e) => {
+        games[selectedIndex].hasDetail = e.target.checked;
+        renderEditor();
+      });
+
+      document.getElementById("d-overview").addEventListener("input", (e) => {
+        ensureDetail(games[selectedIndex].id).overview = e.target.value;
+        updatePreviews();
+      });
+
+      document.getElementById("d-embed-enabled").addEventListener("change", (e) => {
+        const det = ensureDetail(games[selectedIndex].id);
+        det.itchEmbed = det.itchEmbed || { enabled: false, embedUrl: "" };
+        det.itchEmbed.enabled = e.target.checked;
+        updatePreviews();
+      });
+
+      // itch.io iframe 태그 통째로 붙여넣어도 src 자동 추출
+      document.getElementById("d-embed-url").addEventListener("input", (e) => {
+        let val = e.target.value.trim();
+        const srcMatch = val.match(/src=["']([^"']+)["']/i);
+        if (srcMatch && srcMatch[1]) {
+          val = srcMatch[1];
+          e.target.value = val;
+          showToast("iframe 코드에서 임베드 URL을 자동 추출했습니다.");
+        }
+        const det = ensureDetail(games[selectedIndex].id);
+        det.itchEmbed = det.itchEmbed || { enabled: true, embedUrl: "" };
+        det.itchEmbed.embedUrl = val;
+        if (val && !det.itchEmbed.enabled) {
+          det.itchEmbed.enabled = true;
+          document.getElementById("d-embed-enabled").checked = true;
+        }
+        updatePreviews();
+      });
+
+      // 동적 리스트 추가 버튼
+      document.getElementById("btn-add-feature").addEventListener("click", () => {
+        ensureDetail(games[selectedIndex].id).features.push("");
+        renderEditor();
+      });
+      document.getElementById("btn-add-control").addEventListener("click", () => {
+        ensureDetail(games[selectedIndex].id).controls.push({ key: "", action: "" });
+        renderEditor();
+      });
+      document.getElementById("btn-add-screenshot").addEventListener("click", () => {
+        ensureDetail(games[selectedIndex].id).screenshots.push("");
+        renderEditor();
+      });
+      document.getElementById("btn-add-changelog").addEventListener("click", () => {
+        ensureDetail(games[selectedIndex].id).changelog.unshift({
+          version: "v0.2",
+          date: todayStr(),
+          notes: ""
+        });
+        renderEditor();
+      });
+
+      // 게임 추가 / 삭제
+      document.getElementById("btn-add-game").addEventListener("click", () => {
+        const newGame = createEmptyGame(games.length + 1);
+        games.unshift(newGame);
+        ensureDetail(newGame.id);
+        selectedIndex = 0;
+        renderAll();
+        showToast("새 게임 항목이 맨 위에 추가되었습니다.");
+      });
+
+      document.getElementById("btn-delete-game").addEventListener("click", () => {
+        if (games.length <= 1) {
+          alert("최소 1개의 게임 항목은 유지해야 합니다.");
+          return;
+        }
+        const target = games[selectedIndex];
+        if (!confirm(`'${target.title}' 항목을 목록에서 삭제할까요?`)) return;
+        delete detailsMap[target.id];
+        games.splice(selectedIndex, 1);
+        selectedIndex = Math.max(0, selectedIndex - 1);
+        renderAll();
+      });
+
+      // 상단 버튼 이벤트
+      document.getElementById("btn-open-dir").addEventListener("click", openDataDirectory);
+      document.getElementById("btn-save-disk").addEventListener("click", saveToDisk);
+      document.getElementById("btn-download-zip").addEventListener("click", downloadFilesFallback);
+
+      document.getElementById("btn-copy-games-json").addEventListener("click", () => {
+        navigator.clipboard.writeText(JSON.stringify(games, null, 2));
+        showToast("전체 games.json이 클립보드에 복사되었습니다.");
+      });
+
+      document.getElementById("btn-copy-detail-json").addEventListener("click", () => {
+        const det = ensureDetail(games[selectedIndex].id);
+        navigator.clipboard.writeText(JSON.stringify(det, null, 2));
+        showToast("현재 상세 JSON이 클립보드에 복사되었습니다.");
+      });
+
+      // LLM 프롬프트 복사
+      document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+        const promptText = `아래 내 게임 설명을 바탕으로 정적 게임 포털용 JSON 데이터를 생성해 줘.
+반드시 아래 스키마와 정확히 일치하는 순수 JSON 객체만 출력해.
+
+{
+  "game": {
+    "id": "영문-소문자-하이픈-id",
+    "title": "게임 제목",
+    "tagline": "한 줄 요약 소개",
+    "itchUrl": "https://계정명.itch.io/게임명",
+    "thumb": "assets/thumbs/게임id.png",
+    "tags": ["태그1", "태그2", "Web"],
+    "status": "playable",
+    "hasDetail": true,
+    "updatedAt": "${todayStr()}"
+  },
+  "detail": {
+    "id": "영문-소문자-하이픈-id",
+    "overview": "게임의 세계관과 핵심 플레이 루프에 대한 2~3문단 상세 설명",
+    "itchEmbed": {
+      "enabled": false,
+      "embedUrl": ""
+    },
+    "controls": [
+      { "key": "조작키", "action": "동작 설명" }
+    ],
+    "features": [
+      "핵심 특징 1",
+      "핵심 특징 2",
+      "핵심 특징 3"
+    ],
+    "screenshots": [],
+    "changelog": [
+      { "version": "v0.1", "date": "${todayStr()}", "notes": "초기 웹 빌드 공개" }
+    ]
+  }
+}
+
+[내 게임 정보 입력]:
+`;
+        navigator.clipboard.writeText(promptText);
+        showToast("📋 LLM용 JSON 생성 프롬프트가 클립보드에 복사되었습니다!");
+      });
+
+      // LLM JSON Import 모달
+      const importModal = document.getElementById("import-modal");
+      document.getElementById("btn-open-import").addEventListener("click", () => {
+        document.getElementById("import-textarea").value = "";
+        importModal.classList.add("open");
+      });
+      document.getElementById("btn-close-import").addEventListener("click", () => {
+        importModal.classList.remove("open");
+      });
+
+      function parseImportedJson() {
+        let raw = document.getElementById("import-textarea").value.trim();
+        raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+        const parsed = JSON.parse(raw);
+        if (parsed.game && parsed.detail) {
+          return { game: parsed.game, detail: parsed.detail };
+        }
+        if (parsed.id && parsed.title) {
+          return { game: parsed, detail: null };
+        }
+        throw new Error("지원하지 않는 JSON 형식입니다. game/detail 필드를 확인하세요.");
+      }
+
+      document.getElementById("btn-import-as-new").addEventListener("click", () => {
+        try {
+          const { game, detail } = parseImportedJson();
+          games.unshift(game);
+          if (detail) {
+            detail.id = game.id;
+            detailsMap[game.id] = detail;
+          } else {
+            ensureDetail(game.id);
+          }
+          selectedIndex = 0;
+          importModal.classList.remove("open");
+          renderAll();
+          showToast("✨ LLM JSON이 새 게임으로 추가되었습니다!");
+        } catch (err) {
+          alert("JSON 파싱 오류: " + err.message);
+        }
+      });
+
+      document.getElementById("btn-import-overwrite").addEventListener("click", () => {
+        try {
+          const { game, detail } = parseImportedJson();
+          const oldId = games[selectedIndex].id;
+          if (oldId !== game.id) delete detailsMap[oldId];
+          games[selectedIndex] = { ...games[selectedIndex], ...game };
+          if (detail) {
+            detail.id = games[selectedIndex].id;
+            detailsMap[games[selectedIndex].id] = detail;
+          }
+          importModal.classList.remove("open");
+          renderAll();
+          showToast("✨ 현재 선택된 게임에 LLM JSON이 반영되었습니다!");
+        } catch (err) {
+          alert("JSON 파싱 오류: " + err.message);
+        }
+      });
+
+      // 초기 렌더링
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
